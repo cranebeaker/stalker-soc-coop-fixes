@@ -602,34 +602,41 @@ function se_smart_terrain:select_npc_job(npc_info, allow_fallback)
 
 	-- ��������� ������
 	if selected_job_link ~= nil and (selected_job_id ~= npc_info.job_id or npc_info.job_link == nil) then
-		-- ���������� ���� ��������� ������
-		--printf("NPC %s FOUND JOB %s SECTION %s", npc_info.se_obj:name(), selected_job_id, self.job_data[selected_job_link.job_id].section)
-		-- ���� ��� ��� �� ������ - �������� ��� � ���.
-		local previous_job = get_job_data(self, npc_info.job_link and npc_info.job_link.job_id)
-		if previous_job ~= nil then
-			self.npc_by_job_section[previous_job.section] = nil
-			npc_info.job_link.npc_id = nil
-		end
+		local new_job_id = selected_job_link.job_id or selected_job_id
+		local new_job_data = self.job_data[new_job_id]
+		if new_job_data ~= nil then
+			local previous_job = get_job_data(self, (npc_info.job_link and npc_info.job_link.job_id) or npc_info.job_id)
+			if previous_job ~= nil then
+				self.npc_by_job_section[previous_job.section] = nil
+				if npc_info.job_link ~= nil then
+					npc_info.job_link.npc_id = nil
+				end
+			end
 
-		selected_job_link.npc_id = npc_info.se_obj.id
-		self.npc_by_job_section[self.job_data[selected_job_link.job_id].section] = selected_job_link.npc_id
+			selected_job_link.npc_id = npc_info.se_obj.id
+			self.npc_by_job_section[new_job_data.section] = selected_job_link.npc_id
 
-		npc_info.job_id = selected_job_link.job_id
-		npc_info.job_prior = selected_job_link._prior
-		npc_info.begin_job = false
-		-- ��������� ������ �� ������, ��� ���������� ��������
-		npc_info.job_link = selected_job_link
+			npc_info.job_id = new_job_id
+			npc_info.job_prior = selected_job_link._prior
+			npc_info.begin_job = false
+			npc_info.job_link = selected_job_link
 
-		-- ��������� ������� ������
-		local obj_storage = db.storage[npc_info.se_obj.id]
-		if obj_storage ~= nil then
-			xr_logic.switch_to_section(obj_storage.object, self.ltx, "nil")
+			local obj_storage = db.storage[npc_info.se_obj.id]
+			if obj_storage ~= nil then
+				xr_logic.switch_to_section(obj_storage.object, self.ltx, "nil")
+			end
 		end
 	end
 
 	if npc_info.begin_job ~= true then
 		-- ���������, ����� �� �������� �� ������ (�� ���� ����� �� �� ������ �� ����������)
 		local job_data = self.job_data[npc_info.job_id]
+		if job_data == nil then
+			if player_scaling ~= nil and player_scaling.on_no_job ~= nil then
+				player_scaling.on_no_job(self, npc_info)
+			end
+			return
+		end
 		-- �������� ��������� ������
 		printf("[smart_terrain %s] gulag: beginJob: obj=%s job= %s", self:name(), npc_info.se_obj:name(), job_data.section)
 		-- ����� ������, ������� ������ ��� ������������ �������.
@@ -647,7 +654,10 @@ function se_smart_terrain:setup_logic(obj)
 	--printf("setup npc logic %s", obj:name())
 --	callstack()
 	local npc_data = self.npc_info[obj:id()]
-	local job = self.job_data[npc_data.job_id]
+	local job = npc_data and self.job_data[npc_data.job_id]
+	if job == nil then
+		return
+	end
 	local ltx = job.ini_file or self.ltx
 	local ltx_name = job.ini_path or self.ltx_name
 

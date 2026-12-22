@@ -1,0 +1,21 @@
+-- Appended to ph_door.script (xrMPE .dscript).
+-- All 76 doors in Shadow of COOP 8.1 all.spawn use section "physic_object" (0 use "physic_door").
+-- Stock se_item.script and bind_physic_object.script only serialize and restore door_opened for "physic_door",
+-- so db.storage[id].door_opened is always nil on clients for every door in the mod.
+-- Without this fix, action_door:reset_scheme() treats nil as false and calls close_door(true) -> ph_element:fix(),
+-- welding already-open doors shut on connecting or arriving clients (e.g. esc_trader_door, yan_door_trader_2_1).
+local ds_orig_reset_scheme = action_door.reset_scheme
+function action_door:reset_scheme(loading)
+	local was_just_connected = self.just_connected
+	local st_obj = self.object and db.storage and db.storage[self.object:id()]
+	if OnClient() and was_just_connected and st_obj ~= nil and st_obj.door_opened == nil then
+		st_obj.door_opened = (self.st.closed == false)
+	end
+	ds_orig_reset_scheme(self, loading)
+	if OnClient() and not was_just_connected and self.initialized and self.st.closed == false and not self:is_open() then
+		self:open_door(true)
+		if st_obj ~= nil then
+			st_obj.door_opened = true
+		end
+	end
+end
