@@ -102,3 +102,10 @@ Not tested: save, load, join with the budget active.
 ## Кратко (RU)
 Проверено сохранение/загрузка масштабирования. Найден риск: все флаги истории уходят одним пакетом новому игроку, по флагу на отряд; добавлен лимит
 10000 байт. Не проверено в игре.
+
+## Nil `job_data` guards in `smart_terrain.script`
+Fixed three nil-dereference paths in `patches/player_scaling/gamedata/scripts/smart_terrain.script` that caused dedicated-server crashes (`attempt to index local 'job_data' (a nil value)`):
+- `select_npc_job(..., allow_fallback)`: when fallback selects an entry from `self.job_data`, the entry table has no `.job_id` key (only `self.jobs` tree nodes have `.job_id`). Using `selected_job_link.job_id` wrote `nil` into `npc_info.job_id` and crashed immediately on `job_data.section`. Now falls back to `selected_job_id` and checks `self.job_data[new_job_id] ~= nil`.
+- `select_npc_job` (`begin_job ~= true`): if `self.job_data[npc_info.job_id]` is still `nil`, delegates to `player_scaling.on_no_job` and returns instead of crashing.
+- `setup_logic(obj)`: returns safely if `npc_info[obj:id()]` or `self.job_data[npc_data.job_id]` is `nil` (for example while an extra NPC with `job_id = -1` is in `player_scaling`'s 1.5 s deferred-release queue).
+Offline Lua 5.1 test: `python patches\player_scaling\tests\smart_terrain_nil_job_test.py`.

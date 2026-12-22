@@ -1,0 +1,13 @@
+-- Appended to utils.script (xrMPE .dscript).
+-- Stock utils.any_player_in_zone lacks the `if zone == nil then return false end` guard that
+-- all_players_in_zone, player_in_zone, and npc_in_zone already have. When a door (such as
+-- esc_trader_door) or restrictor evaluates on_actor_in_zone / on_actor_not_in_zone before the
+-- target space_restrictor is online in db.zone_by_name (for example when arriving at Cordon from
+-- Dark Valley and walking toward Sidorovich's bunker), indexing nil zone aborts the update loop.
+local ds_orig_any_player_in_zone = any_player_in_zone
+function any_player_in_zone(npc, zone)
+	if zone == nil or db.mp_actors == nil then
+		return false
+	end
+	return ds_orig_any_player_in_zone(npc, zone)
+end
