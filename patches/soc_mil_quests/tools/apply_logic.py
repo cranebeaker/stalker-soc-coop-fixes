@@ -172,7 +172,7 @@ def fix_ltx_meet(t, pred, repl):
         if pred(cur) and re.match(r'^meet\s*=\s*no_meet\b', s): line = re.sub(r'\bno_meet\b', repl, line, count=1)
         out.append(line)
     return ''.join(out)
-DUTY_MEET_BLOCK = NL + '[meet@duty_talk]' + NL + NL.join(['close_anim = nil', 'close_victim = nil', 'far_anim = nil', 'far_victim = nil', 'close_distance = 0', 'far_distance = 0', 'use = {=actor_enemy} false, true', 'allow_break = true', 'trade_enable = false', 'meet_on_talking = false']) + NL
+DUTY_MEET_BLOCK = NL + '[meet@duty_talk]' + NL + NL.join(['close_anim = {=is_wounded} nil, wait', 'close_victim = {=is_wounded} nil, actor', 'far_anim = nil', 'far_victim = nil', 'close_distance = 3', 'far_distance = 5', 'close_snd_distance = 3', 'close_snd_hello = nil', 'close_snd_bye = nil', 'use = {=is_wounded} false, {=actor_enemy} false, {=has_enemy} false, true', 'allow_break = true', 'trade_enable = true', 'meet_on_talking = true']) + NL
 def fix_duty_ltx(t):
     t = fix_ltx_meet(t.replace(BADFLAG, M.ST), lambda s: 'kill_lukash' in s or s.startswith('[kamp@mil_smart_terrain_14_animpoint_duty_') or s.startswith('[animpoint@mil_smart_terrain_14_animpoint_duty_'), 'meet@duty_talk')
     return t if '[meet@duty_talk]' in t else t.rstrip('\r\n') + NL + DUTY_MEET_BLOCK
