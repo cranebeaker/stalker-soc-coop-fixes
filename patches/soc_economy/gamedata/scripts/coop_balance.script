@@ -176,17 +176,78 @@ function on_supplied(npc, tt, sect)
 	tt.cb_sect = sect
 	tt.cb_given = 1
 	tt.cb_next = nil
+	tt.cb_checked_wipe = true
+end
+
+-- Spawn items from an ini supply section directly into the trader's inventory via alife():create()
+-- instead of npc:buy_supplies(). In X-Ray C++, buy_supplies() wipes all previously supplied stock
+-- (outfits, helmets, weapons, meds, detectors) before spawning the passed section, so calling
+-- npc:buy_supplies(cfg, "supplies_start_ammo") erased every trader's non-ammo inventory in 2+ player coop.
+local function spawn_section_items(npc, ini, sect)
+	if not ini:section_exist(sect) then return 0 end
+	local sim = alife and alife() or nil
+	if sim == nil then return 0 end
+	local pos = npc:position()
+	local lvid = npc:level_vertex_id()
+	local gvid = npc:game_vertex_id()
+	local nid = npc:id()
+	local spawned = 0
+	local nlines = ini:line_count(sect)
+	for i = 0, nlines - 1 do
+		local ok, item, val = ini:r_line(sect, i, "", "")
+		if ok and item ~= nil and item ~= "" and val ~= nil and val ~= "" then
+			local n_str, p_str = string.match(val, "^%s*([%d%.]+)%s*,%s*([%d%.]+)")
+			local qty = math.floor(tonumber(n_str) or 0)
+			local prob = tonumber(p_str) or 1.0
+			for _ = 1, qty do
+				if prob >= 1.0 or math.random() <= prob then
+					sim:create(item, pos, lvid, gvid, nid)
+					spawned = spawned + 1
+				end
+			end
+		end
+	end
+	return spawned
+end
+
+-- Detect a trader whose non-ammo stock was wiped in an existing save by the earlier buy_supplies(ammo_sect) bug.
+local function is_stock_wiped(npc, ini, sect)
+	if not ini:section_exist(sect) then return false end
+	local has_outfit_def = false
+	local nlines = ini:line_count(sect)
+	for i = 0, nlines - 1 do
+		local ok, item, _ = ini:r_line(sect, i, "", "")
+		if ok and item ~= nil and (string.find(item, "outfit", 1, true) ~= nil or string.find(item, "helm_", 1, true) ~= nil) then
+			has_outfit_def = true
+			if npc:object(item) ~= nil then
+				return false
+			end
+		end
+	end
+	return has_outfit_def
 end
 
 -- Called from trade_manager.update on every tick; cheap (throttled to once per 3 s per trader).
 -- For every player above the number already served, the "<supplies section>_ammo" section (the ammo lines of that supplies
--- section, see the trader ltx files) is delivered ammo_per_extra_player times.
+-- section, see the trader ltx files) is added ammo_per_extra_player times without wiping existing stock.
 function trader_ammo(npc, tt)
+	if not OnServer() then return end
+	-- One-time recovery for traders loaded from saves wiped by the old buy_supplies(ammo_sect) call.
+	if tt.cb_checked_wipe ~= true and tt.current_buy_supplies ~= nil and tt.config ~= nil then
+		tt.cb_checked_wipe = true
+		local ok_w, wiped = pcall(is_stock_wiped, npc, tt.config, tt.current_buy_supplies)
+		if ok_w and wiped then
+			pcall(function()
+				npc:buy_supplies(tt.config, tt.current_buy_supplies)
+				on_supplied(npc, tt, tt.current_buy_supplies)
+				clog("trader %s: restored wiped stock (%s)", npc:name(), tostring(tt.current_buy_supplies))
+			end)
+		end
+	end
 	if tt.cb_given == nil or tt.cb_sect == nil or tt.cb_sect ~= tt.current_buy_supplies then return end
 	local now = time_global()
 	if tt.cb_next ~= nil and now < tt.cb_next then return end
 	tt.cb_next = now + 3000
-	if not OnServer() then return end
 	local c = cfg()
 	if c.ammo_per_extra_player <= 0 then return end
 	local n = player_count()
@@ -198,9 +259,10 @@ function trader_ammo(npc, tt)
 		for p = tt.cb_given + 1, n do
 			local whole = math.floor(c.ammo_per_extra_player)
 			local frac = c.ammo_per_extra_player - whole
-			for i = 1, whole do npc:buy_supplies(tt.config, ammo_sect) end
-			if frac > 0 and math.random() < frac then npc:buy_supplies(tt.config, ammo_sect) end
-			clog("trader %s: extra ammo for player %d (%s)", npc:name(), p, ammo_sect)
+			local added = 0
+			for i = 1, whole do added = added + spawn_section_items(npc, tt.config, ammo_sect) end
+			if frac > 0 and math.random() < frac then added = added + spawn_section_items(npc, tt.config, ammo_sect) end
+			clog("trader %s: extra ammo for player %d (%s, +%d boxes)", npc:name(), p, ammo_sect, added)
 		end
 	end)
 	if not ok then clog("trader_ammo error: %s", tostring(err)) end
