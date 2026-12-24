@@ -1,9 +1,43 @@
--- Appended to bind_stalker.script (xrMPE .dscript). Drives the money transfer between players (coop_money.script):
--- the actor binder updates on the server for every player and on each client for its own player.
+-- Appended to bind_stalker.script (xrMPE .dscript). Drives the money transfer between players (coop_money.script)
+-- and ensures the local client actor always spawns in first-person camera (never stuck in third-person after
+-- respawn, level change, or spectator state): the actor binder updates on the server for every player and on
+-- each client for its own player.
 local cm_orig_mp_actor_update = mp_actor_binder.update
+
+local fp_actor_id = nil
+local fp_stage = 0
+local fp_settle_t = 0
+
+local function enforce_first_person(self)
+	if not OnClient() then return end
+	if self.object == nil or self.object:id() ~= LocalActor() then return end
+	if not self.object:alive() then
+		fp_actor_id = nil
+		fp_stage = 0
+		return
+	end
+	local id = self.object:id()
+	local now = time_global()
+	if fp_actor_id ~= id then
+		fp_actor_id = id
+		fp_stage = 1
+		fp_settle_t = now + 1000
+		if set_first_person ~= nil then pcall(set_first_person) end
+		pcall(function()
+			local con = get_console()
+			con:execute("unbind cam_2")
+			con:execute("unbind cam_3")
+		end)
+	elseif fp_stage == 1 and now >= fp_settle_t then
+		fp_stage = 2
+		if set_first_person ~= nil then pcall(set_first_person) end
+	end
+end
+
 function mp_actor_binder:update(delta)
 	cm_orig_mp_actor_update(self, delta)
 	if coop_money ~= nil then
 		coop_money.ensure()
 	end
+	pcall(enforce_first_person, self)
 end
