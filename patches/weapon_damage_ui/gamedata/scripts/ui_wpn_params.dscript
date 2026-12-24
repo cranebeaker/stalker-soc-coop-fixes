@@ -1,0 +1,56 @@
+-- Appended to ui_wpn_params.script (xrMPE .dscript).
+-- Stock GetDamage (0..0.9) and GetDamageMP (hit_power * 100) ignore ammo k_hit.
+-- xrMPE sets weapon hit_power near 0.89-1.40 and puts real damage scaling into
+-- ammo k_hit (0.33-1.35), causing almost every gun's damage bar to peg at 100%.
+-- Compute effective per-shot damage (hit_power * ammo k_hit [* sqrt(buck_shot)])
+-- normalized against 0..1.50 so pistols, rifles, 9x39, snipers and shotguns are
+-- clearly distinguishable and damage/caliber upgrades move the bar accurately.
+local function first_ammo_section(ltx, wpn_section, upgr_sections)
+	local ammo_str = nil
+	if ltx:section_exist(wpn_section) and ltx:line_exist(wpn_section, "ammo_class") then
+		ammo_str = ltx:r_string(wpn_section, "ammo_class")
+	end
+	if upgr_sections ~= nil and upgr_sections ~= "" then
+		for _, sect in pairs(parse_names(upgr_sections)) do
+			if ltx:section_exist(sect) and ltx:line_exist(sect, "ammo_class") then
+				ammo_str = ltx:r_string(sect, "ammo_class")
+			end
+		end
+	end
+	if ammo_str == nil or ammo_str == "" then
+		return nil
+	end
+	local first = string.match(ammo_str, "^%s*([^,%s]+)")
+	return first
+end
+
+local function effective_damage(wpn_section, upgr_sections)
+	local hit_power = read_float(wpn_section, upgr_sections, "hit_power")
+	local ltx = system_ini()
+	local ammo_sect = first_ammo_section(ltx, wpn_section, upgr_sections)
+	local k_hit = 1.0
+	local buck = 1.0
+	if ammo_sect ~= nil and ltx:section_exist(ammo_sect) then
+		k_hit = read_if_exist(ammo_sect, "k_hit", 1.0)
+		buck = read_if_exist(ammo_sect, "buck_shot", 1.0)
+	end
+	local eff = hit_power * k_hit
+	if buck > 1.0 then
+		eff = eff * math.sqrt(buck)
+	end
+	return eff
+end
+
+function GetDamage(wpn_section, upgr_sections)
+	local eff = effective_damage(wpn_section, upgr_sections)
+	local val = normalize(eff, 0, 1.5)
+	if val > 100 then
+		val = 100
+	end
+	return val
+end
+
+function GetDamageMP(wpn_section, upgr_sections)
+	local eff = effective_damage(wpn_section, upgr_sections)
+	return normalizeMP(normalize(eff, 0, 1.5))
+end
