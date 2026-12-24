@@ -258,5 +258,21 @@ n_anim = len(re.findall(r'\{\+' + M.ST + r'\}', anim))
 n_skull = len(re.findall(r'\{\+' + M.ST + r'\}', skull))
 (ok if n_anim == 8 and n_skull == 1 else bad)('the Duty squad (%d lines) and Skull (%d line) wait for the flag the Skull dialog gives' % (n_anim, n_skull))
 
+# Skull and Duty squad must allow talking after Lukash dies (needed to collect mil_soc_duty_fee_task)
+for sec in ('walker@mil_smart_terrain_14_walker_skull_kill_lukash', 'walker@mil_smart_terrain_14_walker_skull_kill_lukash_no_players'):
+    m = re.search(r'^\[' + re.escape(sec) + r'\](.*?)(?=^\[|\Z)', skull, re.M | re.S)
+    has_meet = bool(m and re.search(r'^\s*meet\s*=\s*meet@hello_players_2\b', m.group(1), re.M))
+    (ok if has_meet else bad)('Skull post-Lukash section %s allows meet@hello_players_2' % sec)
+for i in range(1, 9):
+    sec = 'walker@mil_smart_terrain_14_walker_skull_partner_kill_lukash_%d' % i
+    m = re.search(r'^\[' + re.escape(sec) + r'\](.*?)(?=^\[|\Z)', anim, re.M | re.S)
+    has_meet = bool(m and re.search(r'^\s*meet\s*=\s*meet@duty_talk\b', m.group(1), re.M))
+    (ok if has_meet else bad)('Duty partner %d post-Lukash section allows meet@duty_talk' % i)
+    pm = re.search(r'<specific_character id="mil_smart_terrain_18_duty_skull_partner_%d".*?</specific_character>' % i, chars, re.S)
+    has_inc = bool(pm and 'gameplay\\character_dialogs.xml' in pm.group(0))
+    (ok if has_inc else bad)('Duty partner %d includes gameplay\\character_dialogs.xml' % i)
+    has_fin = bool(pm and 'infinitive="0"' in pm.group(0))
+    (ok if has_fin else bad)('Duty partner %d has finite money (infinitive="0")' % i)
+
 print('%d problem(s)' % len(problems))
 sys.exit(1 if problems else 0)

@@ -82,6 +82,14 @@ def chars(t):
                 nb = re.sub(r'([ \t]*)(<actor_dialog>actor_break_dialog</actor_dialog>)',
                             lambda mm: mm.group(1) + '<actor_dialog>%s</actor_dialog>' % e + NL + mm.group(1) + mm.group(2), nb, count=1)
         t = t[:m.start()] + nb + t[m.end():]
+    for i in range(1, 9):
+        pid = 'mil_smart_terrain_18_duty_skull_partner_%d' % i
+        m = re.search(r'<specific_character id="' + re.escape(pid) + r'".*?</specific_character>', t, re.S)
+        if m:
+            nb = re.sub(r'<money\s+min="1000000"\s+max="2000000"\s+infinitive="1"\s*>', '<money min="600" max="2000" infinitive="0">', m.group(0))
+            if 'character_dialogs.xml' not in nb:
+                nb = nb.replace('</supplies>', '</supplies>' + NL + '#include "gameplay\\character_dialogs.xml"', 1)
+            t = t[:m.start()] + nb + t[m.end():]
     return t
 
 
@@ -156,8 +164,21 @@ rw(P('freedom_duty', 'gamedata', 'configs', 'misc', 'tm_coop_l07_military.ltx'),
 #    xr_logic treats a name that is not all upper case as an actor info portion, not a story flag, and nothing ever gives it)
 # ---------------------------------------------------------------------------------------------------
 BADFLAG = 'MIL_SMART_TERRAIN_18_DUTY_SKULL_TALK_TO_SKULL_ABOUT_THE_run_STOP_DIALOG_INFO'
-fix_flag = lambda t: t.replace(BADFLAG, M.ST)
-rw(P('campfires', 'gamedata', 'configs', 'scripts', 'coop_l07_military', 'mil_smart_terrain_14_animpoint_duty.ltx'), fix_flag, 'latin-1')
+def fix_ltx_meet(t, pred, repl):
+    cur, out = '', []
+    for line in t.splitlines(True):
+        s = line.strip()
+        if s.startswith('[') and s.endswith(']'): cur = s
+        if pred(cur) and re.match(r'^meet\s*=\s*no_meet\b', s): line = re.sub(r'\bno_meet\b', repl, line, count=1)
+        out.append(line)
+    return ''.join(out)
+DUTY_MEET_BLOCK = NL + '[meet@duty_talk]' + NL + NL.join(['close_anim = nil', 'close_victim = nil', 'far_anim = nil', 'far_victim = nil', 'close_distance = 0', 'far_distance = 0', 'use = {=actor_enemy} false, true', 'allow_break = true', 'trade_enable = false', 'meet_on_talking = false']) + NL
+def fix_duty_ltx(t):
+    t = fix_ltx_meet(t.replace(BADFLAG, M.ST), lambda s: 'kill_lukash' in s or s.startswith('[kamp@mil_smart_terrain_14_animpoint_duty_') or s.startswith('[animpoint@mil_smart_terrain_14_animpoint_duty_'), 'meet@duty_talk')
+    return t if '[meet@duty_talk]' in t else t.rstrip('\r\n') + NL + DUTY_MEET_BLOCK
+def fix_skull_ltx(t):
+    return fix_ltx_meet(t.replace(BADFLAG, M.ST), lambda s: s in ('[walker@mil_smart_terrain_14_walker_skull_kill_lukash]', '[walker@mil_smart_terrain_14_walker_skull_kill_lukash_no_players]'), 'meet@hello_players_2')
+rw(P('campfires', 'gamedata', 'configs', 'scripts', 'coop_l07_military', 'mil_smart_terrain_14_animpoint_duty.ltx'), fix_duty_ltx, 'latin-1')
 
 
 def copy_logic(rel_in_scripts, fn):
@@ -172,7 +193,7 @@ def copy_logic(rel_in_scripts, fn):
     rw(dst, fn, 'latin-1')
 
 
-copy_logic(['mil_smart_terrain_14_walker_skull.ltx'], fix_flag)
+copy_logic(['mil_smart_terrain_14_walker_skull.ltx'], fix_skull_ltx)
 copy_logic(['space_restrictors', 'mil_cap_pda_1_space_restrictor.ltx'], lambda t: t.replace(' =give_task(mil_start_talk_to_the_cap_quest_task)', ''))
 
 

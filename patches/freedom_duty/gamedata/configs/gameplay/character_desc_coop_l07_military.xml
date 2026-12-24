@@ -270,7 +270,7 @@
     <bio>none</bio>
     <class>mil_smart_terrain_18_duty_skull_partner_1</class>
     <community>dolg</community> <terrain_sect>stalker_terrain</terrain_sect>
-    <money min="1000000" max="2000000" infinitive="1"></money>
+    <money min="600" max="2000" infinitive="0"></money>
     <rank>2071</rank>
     <reputation>603</reputation>
     <visual>actors\stalker_dolg\stalker_dolg_4</visual>
@@ -291,6 +291,7 @@
 #include "gameplay\character_drugs_sci.xml"
 #include "gameplay\character_drugs_mil.xml"
     </supplies>
+#include "gameplay\character_dialogs.xml"
     </specific_character>
 
 <specific_character id="mil_smart_terrain_18_duty_skull_partner_2" team_default = "1">
@@ -300,7 +301,7 @@
     <bio>none</bio>
     <class>mil_smart_terrain_18_duty_skull_partner_2</class>
     <community>dolg</community> <terrain_sect>stalker_terrain</terrain_sect>
-    <money min="1000000" max="2000000" infinitive="1"></money>
+    <money min="600" max="2000" infinitive="0"></money>
     <rank>2071</rank>
     <reputation>603</reputation>
     <visual>actors\stalker_dolg\stalker_dolg_4</visual>
@@ -321,6 +322,7 @@
 #include "gameplay\character_drugs_sci.xml"
 #include "gameplay\character_drugs_mil.xml"
     </supplies>
+#include "gameplay\character_dialogs.xml"
     </specific_character>
 
 <specific_character id="mil_smart_terrain_18_duty_skull_partner_3" team_default = "1">
@@ -330,7 +332,7 @@
     <bio>none</bio>
     <class>mil_smart_terrain_18_duty_skull_partner_3</class>
     <community>dolg</community> <terrain_sect>stalker_terrain</terrain_sect>
-    <money min="1000000" max="2000000" infinitive="1"></money>
+    <money min="600" max="2000" infinitive="0"></money>
     <rank>2071</rank>
     <reputation>603</reputation>
     <visual>actors\stalker_dolg\stalker_dolg_4</visual>
@@ -351,6 +353,7 @@
 #include "gameplay\character_drugs_sci.xml"
 #include "gameplay\character_drugs_mil.xml"
     </supplies>
+#include "gameplay\character_dialogs.xml"
     </specific_character>
 
 <specific_character id="mil_smart_terrain_18_duty_skull_partner_4" team_default = "1">
@@ -360,7 +363,7 @@
     <bio>none</bio>
     <class>mil_smart_terrain_18_duty_skull_partner_4</class>
     <community>dolg</community> <terrain_sect>stalker_terrain</terrain_sect>
-    <money min="1000000" max="2000000" infinitive="1"></money>
+    <money min="600" max="2000" infinitive="0"></money>
     <rank>2071</rank>
     <reputation>603</reputation>
     <visual>actors\stalker_dolg\stalker_dolg_4</visual>
@@ -381,6 +384,7 @@
 #include "gameplay\character_drugs_sci.xml"
 #include "gameplay\character_drugs_mil.xml"
     </supplies>
+#include "gameplay\character_dialogs.xml"
     </specific_character>
 
 <specific_character id="mil_smart_terrain_18_duty_skull_partner_5" team_default = "1">
@@ -390,7 +394,7 @@
     <bio>none</bio>
     <class>mil_smart_terrain_18_duty_skull_partner_5</class>
     <community>dolg</community> <terrain_sect>stalker_terrain</terrain_sect>
-    <money min="1000000" max="2000000" infinitive="1"></money>
+    <money min="600" max="2000" infinitive="0"></money>
     <rank>2071</rank>
     <reputation>603</reputation>
     <visual>actors\stalker_dolg\stalker_dolg_4</visual>
@@ -411,6 +415,7 @@
 #include "gameplay\character_drugs_sci.xml"
 #include "gameplay\character_drugs_mil.xml"
     </supplies>
+#include "gameplay\character_dialogs.xml"
     </specific_character>
 
 <specific_character id="mil_smart_terrain_18_duty_skull_partner_6" team_default = "1">
@@ -420,7 +425,7 @@
     <bio>none</bio>
     <class>mil_smart_terrain_18_duty_skull_partner_6</class>
     <community>dolg</community> <terrain_sect>stalker_terrain</terrain_sect>
-    <money min="1000000" max="2000000" infinitive="1"></money>
+    <money min="600" max="2000" infinitive="0"></money>
     <rank>2071</rank>
     <reputation>603</reputation>
     <visual>actors\stalker_dolg\stalker_dolg_4</visual>
@@ -441,6 +446,7 @@
 #include "gameplay\character_drugs_sci.xml"
 #include "gameplay\character_drugs_mil.xml"
     </supplies>
+#include "gameplay\character_dialogs.xml"
     </specific_character>
 
 <specific_character id="mil_smart_terrain_18_duty_skull_partner_7" team_default = "1">
@@ -450,7 +456,7 @@
     <bio>none</bio>
     <class>mil_smart_terrain_18_duty_skull_partner_7</class>
     <community>dolg</community> <terrain_sect>stalker_terrain</terrain_sect>
-    <money min="1000000" max="2000000" infinitive="1"></money>
+    <money min="600" max="2000" infinitive="0"></money>
     <rank>2071</rank>
     <reputation>603</reputation>
     <visual>actors\stalker_dolg\stalker_dolg_4</visual>
@@ -471,6 +477,7 @@
 #include "gameplay\character_drugs_sci.xml"
 #include "gameplay\character_drugs_mil.xml"
     </supplies>
+#include "gameplay\character_dialogs.xml"
     </specific_character>
 
 <specific_character id="mil_smart_terrain_18_duty_skull_partner_8" team_default = "1">
@@ -480,7 +487,7 @@
     <bio>none</bio>
     <class>mil_smart_terrain_18_duty_skull_partner_8</class>
     <community>dolg</community> <terrain_sect>stalker_terrain</terrain_sect>
-    <money min="1000000" max="2000000" infinitive="1"></money>
+    <money min="600" max="2000" infinitive="0"></money>
     <rank>2071</rank>
     <reputation>603</reputation>
     <visual>actors\stalker_dolg\stalker_dolg_4</visual>
@@ -501,6 +508,7 @@
 #include "gameplay\character_drugs_sci.xml"
 #include "gameplay\character_drugs_mil.xml"
     </supplies>
+#include "gameplay\character_dialogs.xml"
     </specific_character>
 	
   <specific_character id="mil_crazy_stalker" team_default = "1">
