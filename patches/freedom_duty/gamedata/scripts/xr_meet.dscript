@@ -1,0 +1,16 @@
+-- Appended to xr_meet.script (xrMPE .dscript).
+-- Clamp leftover million-ruble balances on already-spawned Duty partners in
+-- existing saves once their XML profile switches from infinitive="1" to finite.
+local dm_orig_init_meet = init_meet
+function init_meet(npc, ini, section, st, scheme)
+	if OnServer() and npc ~= nil and npc.name ~= nil and npc.money ~= nil and npc.give_money ~= nil then
+		local nm = tostring(npc:name())
+		if string.find(nm, "mil_smart_terrain_18_duty_skull_partner_", 1, true) ~= nil then
+			local m = npc:money()
+			if type(m) == "number" and m > 50000 then
+				npc:give_money(1500 - m)
+			end
+		end
+	end
+	return dm_orig_init_meet(npc, ini, section, st, scheme)
+end
