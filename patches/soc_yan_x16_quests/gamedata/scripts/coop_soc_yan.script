@@ -17,6 +17,9 @@
 
 local YAN = "coop_l08_yantar"
 local X16 = "coop_l08_x16"
+local RADAR = "coop_l09_radar"
+local X10 = "coop_l09_x10"
+local SARCOFAG = "coop_l11_sarcofag"
 local CORDON = "coop_l01_escape"
 
 local F = {
@@ -280,8 +283,12 @@ local function progress(now)
 		give(F.OUTFIT_D)
 		each_player(function(pid, a) create_for(a, SUIT) end)
 	end
-	-- the prototype helmet for every living player (also late joiners and respawned players) until the lab job is over
-	if has(F.HELMET) and not has(F.DONE) and (lvl == YAN or lvl == X16) then
+	-- the prototype helmet for every living player (also late joiners and respawned players):
+	-- on Yantar/X16 until the lab job is over, and on Radar/X10/Sarcophagus whenever the helmet was earned
+	-- (all of those levels have psy-radiation restrictors checking actor_has_item(dev_psi_protection_helmet))
+	local need_helmet = ((lvl == YAN or lvl == X16) and not has(F.DONE))
+		or lvl == RADAR or lvl == X10 or lvl == SARCOFAG
+	if has(F.HELMET) and need_helmet then
 		each_player(function(pid, a)
 			if not player_has(a, HELMET_ITEM) then
 				local k = tostring(pid) .. "|" .. HELMET_ITEM

@@ -414,6 +414,25 @@ def main():
     Y["install"]()
     check("install registers one level call", len(list(E["__calls"].values())) >= 1)
 
+    # ---------------------------------------------------------------- psy-helmet on Radar / X10 / Sarcophagus after X16 is done
+    for lvl_name in ("coop_l09_radar", "coop_l09_x10", "coop_l11_sarcofag"):
+        reset()
+        E["__level"] = lvl_name
+        give(F_DONE)
+        p1 = E["__player"](1, "host", 0.0, 0.0, 0.0)
+        p1["__items"]["dev_psi_protection_helmet"] = True
+        p2 = E["__player"](2, "client2", 5.0, 0.0, 0.0)
+        step()
+        cr = list(E["__created"].values())
+        check(f"{lvl_name}: player missing helmet gets dev_psi_protection_helmet", cr == ["dev_psi_protection_helmet|2"], cr)
+        check(f"{lvl_name}: player with helmet is not duplicated", cr.count("dev_psi_protection_helmet|1") == 0, cr)
+        # second tick does not duplicate helmet for player 2
+        E["__time"] = E["__time"] + 30000
+        step()
+        cr2 = list(E["__created"].values())
+        check(f"{lvl_name}: second tick does not duplicate helmet for player 2", len(cr2) == 1, cr2)
+    E["__level"] = "coop_l08_yantar"
+
     # ---------------------------------------------------------------- dialog states: exactly one precondition is true
     sak = ["st_s_done", "st_s_exit", "st_s_lab", "st_s_results", "st_s_wait", "st_s_offer_r", "st_s_offer"]
     kru = ["st_k_after", "st_k_busy", "st_k_talk", "st_k_meet_r", "st_k_meet"]
